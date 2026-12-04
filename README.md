@@ -4,6 +4,8 @@ quicssh-go is a QUIC proxy for SSH written in Go. It lets you reach an SSH serve
 
 日本語版は [README.ja.md](README.ja.md) にあります。
 
+[![CI](https://github.com/nexus106/quicssh-go/actions/workflows/ci.yml/badge.svg)](https://github.com/nexus106/quicssh-go/actions/workflows/ci.yml)
+
 ## Architecture
 
 ```mermaid
@@ -35,6 +37,10 @@ Host myserver
 ```
 
 Run `ssh myserver`. The port defaults to 4433 when the URL omits it. Use `-b` / `--bind` to select the local UDP bind address.
+
+## Platforms
+
+Runtime tests run on Linux amd64. Linux arm64, macOS (amd64 and arm64), and Windows amd64 are build-only targets. The systemd unit is Linux-only.
 
 The server accepts `-l` / `--listen` (default `0.0.0.0:4433`), `-p` / `--proxy-to` (default `127.0.0.1:22`), and `-F` / `--conf` for SNI routing:
 

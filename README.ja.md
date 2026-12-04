@@ -4,6 +4,8 @@ quicssh-go は Go で書かれた SSH 用の QUIC プロキシです。ssh や s
 
 English: [README.md](README.md)
 
+[![CI](https://github.com/nexus106/quicssh-go/actions/workflows/ci.yml/badge.svg)](https://github.com/nexus106/quicssh-go/actions/workflows/ci.yml)
+
 ## 構成
 
 ```mermaid
@@ -35,6 +37,10 @@ Host myserver
 ```
 
 `ssh myserver` で接続できます。URL のポートを省略した場合は `4433` です。ローカル側の UDP バインドアドレスは `-b` / `--bind` で指定できます。
+
+## 対応プラットフォーム
+
+実行テストは Linux amd64 で行っています。Linux arm64、macOS (amd64 / arm64)、Windows amd64 はビルドのみの対象です。systemd ユニットは Linux 用です。
 
 サーバは `-l` / `--listen` (既定 `0.0.0.0:4433`)、`-p` / `--proxy-to` (既定 `127.0.0.1:22`)、`-F` / `--conf` による SNI ルーティングに対応しています。
 
