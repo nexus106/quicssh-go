@@ -38,6 +38,10 @@ Host myserver
 
 Run `ssh myserver`. The port defaults to 4433 when the URL omits it. Use `-b` / `--bind` to select the local UDP bind address.
 
+## Platforms
+
+Runtime tests run on Linux amd64. Linux arm64, macOS (amd64 and arm64), and Windows amd64 are build-only targets. The systemd unit is Linux-only.
+
 The server accepts `-l` / `--listen` (default `0.0.0.0:4433`), `-p` / `--proxy-to` (default `127.0.0.1:22`), and `-F` / `--conf` for SNI routing:
 
 ```toml

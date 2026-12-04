@@ -38,6 +38,10 @@ Host myserver
 
 `ssh myserver` で接続できます。URL のポートを省略した場合は `4433` です。ローカル側の UDP バインドアドレスは `-b` / `--bind` で指定できます。
 
+## 対応プラットフォーム
+
+実行テストは Linux amd64 で行っています。Linux arm64、macOS (amd64 / arm64)、Windows amd64 はビルドのみの対象です。systemd ユニットは Linux 用です。
+
 サーバは `-l` / `--listen` (既定 `0.0.0.0:4433`)、`-p` / `--proxy-to` (既定 `127.0.0.1:22`)、`-F` / `--conf` による SNI ルーティングに対応しています。
 
 ```toml
