@@ -4,6 +4,8 @@ quicssh-go is a QUIC proxy for SSH written in Go. It lets you reach an SSH serve
 
 日本語版は [README.ja.md](README.ja.md) にあります。
 
+[![CI](https://github.com/nexus106/quicssh-go/actions/workflows/ci.yml/badge.svg)](https://github.com/nexus106/quicssh-go/actions/workflows/ci.yml)
+
 ## Architecture
 
 ```mermaid

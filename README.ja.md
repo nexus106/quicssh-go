@@ -4,6 +4,8 @@ quicssh-go は Go で書かれた SSH 用の QUIC プロキシです。ssh や s
 
 English: [README.md](README.md)
 
+[![CI](https://github.com/nexus106/quicssh-go/actions/workflows/ci.yml/badge.svg)](https://github.com/nexus106/quicssh-go/actions/workflows/ci.yml)
+
 ## 構成
 
 ```mermaid
