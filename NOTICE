@@ -1,0 +1,15 @@
+quicssh-go
+Copyright (c) 2026 nexus106
+
+This project is a Go reimplementation of quicssh-rs:
+https://github.com/oowl/quicssh-rs
+Copyright (c) 2023 Jun Ouyang
+Licensed under the MIT License.
+
+The Go implementation, the Cobra-based CLI, the two-layer client/server
+structure, the session lifecycle changes, and the test suite are original
+work by the quicssh-go contributors. The upstream copyright notice and the
+MIT permission notice are retained in LICENSE as required by the MIT License.
+
+This is an independent reimplementation and is not affiliated with or endorsed
+by the quicssh-rs project.
