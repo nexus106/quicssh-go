@@ -47,7 +47,7 @@ func runServer(ctx context.Context, opts serverOptions, logger *slog.Logger) err
 	if err != nil {
 		return err
 	}
-	return serve(ctx, logger, opts.listen, defaultTarget, proxyMap)
+	return serve(ctx, logger, opts.listen, defaultTarget, proxyMap, opts.kex)
 }
 
 // loadServerConfig reads the optional TOML file and resolves the fallback
@@ -87,22 +87,23 @@ func loadServerConfig(logger *slog.Logger, opts serverOptions) (string, map[stri
 	return defaultTarget, proxyMap, nil
 }
 
-func serverTLSConfig() (*tls.Config, error) {
+func serverTLSConfig(kex tlsKEX) (*tls.Config, error) {
 	cert, err := generateSelfSignedCert()
 	if err != nil {
 		return nil, err
 	}
 	return &tls.Config{
-		Certificates: []tls.Certificate{cert},
-		NextProtos:   []string{alpn},
-		MinVersion:   tls.VersionTLS13,
+		Certificates:     []tls.Certificate{cert},
+		NextProtos:       []string{alpn},
+		MinVersion:       tls.VersionTLS13,
+		CurvePreferences: kex.curves(),
 	}, nil
 }
 
 // listenServer binds the QUIC listener (synchronously, so callers know
 // the socket exists before returning).
-func listenServer(listenAddr string) (*quic.Listener, error) {
-	tlsConf, err := serverTLSConfig()
+func listenServer(listenAddr string, kex tlsKEX) (*quic.Listener, error) {
+	tlsConf, err := serverTLSConfig(kex)
 	if err != nil {
 		return nil, err
 	}
@@ -116,8 +117,8 @@ func listenServer(listenAddr string) (*quic.Listener, error) {
 // listenTransport binds a QUIC listener on an existing quic.Transport.
 // Used by tests to run QUIC over an in-memory net.PacketConn in sandboxes
 // where UDP sendmsg is blocked.
-func listenTransport(tr *quic.Transport) (*quic.Listener, error) {
-	tlsConf, err := serverTLSConfig()
+func listenTransport(tr *quic.Transport, kex tlsKEX) (*quic.Listener, error) {
+	tlsConf, err := serverTLSConfig(kex)
 	if err != nil {
 		return nil, err
 	}
@@ -125,8 +126,8 @@ func listenTransport(tr *quic.Transport) (*quic.Listener, error) {
 }
 
 // serve runs the QUIC listener until ctx is cancelled.
-func serve(ctx context.Context, logger *slog.Logger, listenAddr, defaultTarget string, proxyMap map[string]string) error {
-	listener, err := listenServer(listenAddr)
+func serve(ctx context.Context, logger *slog.Logger, listenAddr, defaultTarget string, proxyMap map[string]string, kex tlsKEX) error {
+	listener, err := listenServer(listenAddr, kex)
 	if err != nil {
 		return err
 	}
