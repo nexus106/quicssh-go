@@ -101,52 +101,52 @@ func TestClientFlagCompatibility(t *testing.T) {
 		{
 			name: "positional URL",
 			args: []string{"client", "quic://example.com"},
-			want: clientOptions{url: "quic://example.com"},
+			want: clientOptions{url: "quic://example.com", kex: tlsKEXECDHE},
 		},
 		{
 			name: "bind long",
 			args: []string{"client", "--bind", "127.0.0.1:0", "quic://example.com"},
-			want: clientOptions{url: "quic://example.com", bind: "127.0.0.1:0"},
+			want: clientOptions{url: "quic://example.com", bind: "127.0.0.1:0", kex: tlsKEXECDHE},
 		},
 		{
 			name: "bind long with equals",
 			args: []string{"client", "--bind=127.0.0.1:0", "quic://example.com"},
-			want: clientOptions{url: "quic://example.com", bind: "127.0.0.1:0"},
+			want: clientOptions{url: "quic://example.com", bind: "127.0.0.1:0", kex: tlsKEXECDHE},
 		},
 		{
 			name: "bind shorthand",
 			args: []string{"client", "-b", "127.0.0.1:0", "quic://example.com"},
-			want: clientOptions{url: "quic://example.com", bind: "127.0.0.1:0"},
+			want: clientOptions{url: "quic://example.com", bind: "127.0.0.1:0", kex: tlsKEXECDHE},
 		},
 		{
 			name: "bind shorthand with equals",
 			args: []string{"client", "-b=127.0.0.1:0", "quic://example.com"},
-			want: clientOptions{url: "quic://example.com", bind: "127.0.0.1:0"},
+			want: clientOptions{url: "quic://example.com", bind: "127.0.0.1:0", kex: tlsKEXECDHE},
 		},
 		{
 			name: "bind shorthand with attached value",
 			args: []string{"client", "-b127.0.0.1:0", "quic://example.com"},
-			want: clientOptions{url: "quic://example.com", bind: "127.0.0.1:0"},
+			want: clientOptions{url: "quic://example.com", bind: "127.0.0.1:0", kex: tlsKEXECDHE},
 		},
 		{
 			name: "flags after positional argument",
 			args: []string{"client", "quic://example.com", "--bind", "127.0.0.1:0"},
-			want: clientOptions{url: "quic://example.com", bind: "127.0.0.1:0"},
+			want: clientOptions{url: "quic://example.com", bind: "127.0.0.1:0", kex: tlsKEXECDHE},
 		},
 		{
 			name: "global flags before subcommand",
 			args: []string{"--log-level", "info", "client", "quic://example.com"},
-			want: clientOptions{url: "quic://example.com"},
+			want: clientOptions{url: "quic://example.com", kex: tlsKEXECDHE},
 		},
 		{
 			name: "global flags after subcommand",
 			args: []string{"client", "quic://example.com", "--log-level", "info"},
-			want: clientOptions{url: "quic://example.com"},
+			want: clientOptions{url: "quic://example.com", kex: tlsKEXECDHE},
 		},
 		{
 			name: "double dash terminates flag parsing",
 			args: []string{"client", "--", "quic://example.com"},
-			want: clientOptions{url: "quic://example.com"},
+			want: clientOptions{url: "quic://example.com", kex: tlsKEXECDHE},
 		},
 	}
 
@@ -191,32 +191,32 @@ func TestServerFlagCompatibility(t *testing.T) {
 		{
 			name: "defaults",
 			args: []string{"server"},
-			want: serverOptions{listen: "0.0.0.0:4433"},
+			want: serverOptions{listen: "0.0.0.0:4433", kex: tlsKEXECDHE},
 		},
 		{
 			name: "long flags",
 			args: []string{"server", "--listen", "127.0.0.1:4444", "--proxy-to", "127.0.0.1:2222", "--conf", "/tmp/q.toml"},
-			want: serverOptions{listen: "127.0.0.1:4444", proxyTo: "127.0.0.1:2222", conf: "/tmp/q.toml"},
+			want: serverOptions{listen: "127.0.0.1:4444", proxyTo: "127.0.0.1:2222", conf: "/tmp/q.toml", kex: tlsKEXECDHE},
 		},
 		{
 			name: "short flags",
 			args: []string{"server", "-l", "127.0.0.1:4444", "-p", "127.0.0.1:2222", "-F", "/tmp/q.toml"},
-			want: serverOptions{listen: "127.0.0.1:4444", proxyTo: "127.0.0.1:2222", conf: "/tmp/q.toml"},
+			want: serverOptions{listen: "127.0.0.1:4444", proxyTo: "127.0.0.1:2222", conf: "/tmp/q.toml", kex: tlsKEXECDHE},
 		},
 		{
 			name: "short flags with equals",
 			args: []string{"server", "-l=127.0.0.1:4444", "-p=127.0.0.1:2222", "-F=/tmp/q.toml"},
-			want: serverOptions{listen: "127.0.0.1:4444", proxyTo: "127.0.0.1:2222", conf: "/tmp/q.toml"},
+			want: serverOptions{listen: "127.0.0.1:4444", proxyTo: "127.0.0.1:2222", conf: "/tmp/q.toml", kex: tlsKEXECDHE},
 		},
 		{
 			name: "short flags with attached values",
 			args: []string{"server", "-l127.0.0.1:4444", "-p127.0.0.1:2222", "-F/tmp/q.toml"},
-			want: serverOptions{listen: "127.0.0.1:4444", proxyTo: "127.0.0.1:2222", conf: "/tmp/q.toml"},
+			want: serverOptions{listen: "127.0.0.1:4444", proxyTo: "127.0.0.1:2222", conf: "/tmp/q.toml", kex: tlsKEXECDHE},
 		},
 		{
 			name: "global flags between subcommand and flags",
 			args: []string{"server", "--log", "/tmp/log", "-l", "127.0.0.1:4444"},
-			want: serverOptions{listen: "127.0.0.1:4444"},
+			want: serverOptions{listen: "127.0.0.1:4444", kex: tlsKEXECDHE},
 		},
 	}
 

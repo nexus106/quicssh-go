@@ -54,8 +54,8 @@ Quote SNI keys that contain dots. The global flags `--log` and `--log-level` wor
 
 Both `client` and `server` accept `--tls-kex` to select the QUIC TLS key exchange:
 
-- `auto` (default) uses Go's defaults, which allow both hybrid and classical key exchanges.
-- `ecdhe` allows only classical elliptic-curve key exchanges.
+- `ecdhe` (default) allows only classical elliptic-curve key exchanges.
+- `auto` uses Go's defaults, which allow both hybrid and classical key exchanges.
 - `mlkem` requires the hybrid `X25519MLKEM768` group and fails the handshake if the peer does not support it.
 
 To require hybrid key exchange on both ends, run the server with `quicssh-go server --tls-kex=mlkem` and use `quicssh-go client --tls-kex=mlkem quic://%h` in the SSH `ProxyCommand`.
