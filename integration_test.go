@@ -221,6 +221,7 @@ func TestQUICKeyExchange(t *testing.T) {
 		client, server tlsKEX
 		allowed        []tls.CurveID
 	}{
+		{"auto", tlsKEXAuto, tlsKEXAuto, []tls.CurveID{tls.X25519MLKEM768, tls.SecP256r1MLKEM768, tls.SecP384r1MLKEM1024}},
 		{"mlkem", tlsKEXMLKEM, tlsKEXMLKEM, []tls.CurveID{tls.X25519MLKEM768}},
 		{"ecdhe", tlsKEXECDHE, tlsKEXECDHE, []tls.CurveID{tls.X25519, tls.CurveP256, tls.CurveP384, tls.CurveP521}},
 		{"auto-to-ecdhe", tlsKEXAuto, tlsKEXECDHE, []tls.CurveID{tls.X25519, tls.CurveP256, tls.CurveP384, tls.CurveP521}},

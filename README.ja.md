@@ -54,8 +54,8 @@ default = "127.0.0.1:22"
 
 `client` と `server` の `--tls-kex` で、QUIC の TLS 鍵交換方式を指定できます。
 
-- `ecdhe`（既定）は従来の楕円曲線鍵交換だけを許可します。
-- `auto` は Go の既定設定に従い、ハイブリッド方式と従来方式の両方を許可します。
+- `auto`（既定）は Go の既定設定に従い、ハイブリッド方式と従来方式の両方を許可します。
+- `ecdhe` は従来の楕円曲線鍵交換だけを許可します。
 - `mlkem` はハイブリッド方式の `X25519MLKEM768` を必須にします。相手が非対応ならハンドシェイクに失敗します。
 
 両側でハイブリッド鍵交換を必須にするには、サーバを `quicssh-go server --tls-kex=mlkem` で起動し、SSH の `ProxyCommand` に `quicssh-go client --tls-kex=mlkem quic://%h` を指定します。

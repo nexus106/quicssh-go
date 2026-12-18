@@ -96,7 +96,7 @@ without patching either ssh or sshd.`,
 			return deps.client(cmd.Context(), opts, cmd.InOrStdin(), cmd.OutOrStdout(), logger)
 		},
 	}
-	clientCmd.Flags().StringVar(&clientKEX, "tls-kex", "ecdhe", tlsKEXHelp)
+	clientCmd.Flags().StringVar(&clientKEX, "tls-kex", "auto", tlsKEXHelp)
 	clientCmd.Flags().StringVarP(&bind, "bind", "b", "", "Client address to bind to")
 
 	var listen, proxyTo, conf, serverKEX string
@@ -122,7 +122,7 @@ without patching either ssh or sshd.`,
 			return deps.server(cmd.Context(), opts, logger)
 		},
 	}
-	serverCmd.Flags().StringVar(&serverKEX, "tls-kex", "ecdhe", tlsKEXHelp)
+	serverCmd.Flags().StringVar(&serverKEX, "tls-kex", "auto", tlsKEXHelp)
 	serverCmd.Flags().StringVarP(&listen, "listen", "l", "0.0.0.0:4433", "Address to listen on")
 	serverCmd.Flags().StringVarP(&proxyTo, "proxy-to", "p", "", "Address of the ssh server [default: 127.0.0.1:22]")
 	serverCmd.Flags().StringVarP(&conf, "conf", "F", "", "Path to a TOML config file with a [proxy] table")
