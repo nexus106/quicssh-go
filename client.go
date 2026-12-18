@@ -28,7 +28,7 @@ func quicClientConfig() *quic.Config {
 // command: the pre-Cobra client logged them at debug level and exited 0, and
 // that behaviour is preserved here.
 func runClient(ctx context.Context, opts clientOptions, stdin io.Reader, stdout io.Writer, logger *slog.Logger) error {
-	conn, stream, err := dialQUIC(ctx, logger, opts.url, opts.bind)
+	conn, stream, err := dialQUIC(ctx, logger, opts.url, opts.bind, opts.kex)
 	if err != nil {
 		return err
 	}
@@ -61,7 +61,7 @@ func runClient(ctx context.Context, opts clientOptions, stdin io.Reader, stdout 
 
 // dialQUIC parses quic://host[:port] (default port 4433, as in the Rust
 // version) and returns a connection with one open bidirectional stream.
-func dialQUIC(ctx context.Context, logger *slog.Logger, rawURL, bindAddr string) (*quic.Conn, *quic.Stream, error) {
+func dialQUIC(ctx context.Context, logger *slog.Logger, rawURL, bindAddr string, kex tlsKEX) (*quic.Conn, *quic.Stream, error) {
 	u, err := url.Parse(rawURL)
 	if err != nil {
 		return nil, nil, fmt.Errorf("parse URL: %w", err)
@@ -104,7 +104,7 @@ func dialQUIC(ctx context.Context, logger *slog.Logger, rawURL, bindAddr string)
 		}
 	}
 	transport := &quic.Transport{Conn: udpConn}
-	conn, stream, err := dialWithTransport(ctx, logger, transport, remote, sni)
+	conn, stream, err := dialWithTransport(ctx, logger, transport, remote, sni, kex)
 	if err != nil {
 		_ = transport.Close()
 		_ = udpConn.Close()
@@ -128,7 +128,7 @@ func closeTransportOnConnDone(conn *quic.Conn, transport *quic.Transport) {
 
 // dialWithTransport dials remote via an existing quic.Transport and opens
 // the single bidirectional stream the protocol consists of.
-func dialWithTransport(ctx context.Context, logger *slog.Logger, transport *quic.Transport, remote net.Addr, sni string) (*quic.Conn, *quic.Stream, error) {
+func dialWithTransport(ctx context.Context, logger *slog.Logger, transport *quic.Transport, remote net.Addr, sni string, kex tlsKEX) (*quic.Conn, *quic.Stream, error) {
 	tlsConf := &tls.Config{
 		// The Rust client uses a SkipServerVerification verifier:
 		// the server certificate is self-signed and SSH itself
@@ -139,6 +139,7 @@ func dialWithTransport(ctx context.Context, logger *slog.Logger, transport *quic
 		ServerName:         sni,
 		NextProtos:         []string{alpn},
 		MinVersion:         tls.VersionTLS13,
+		CurvePreferences:   kex.curves(),
 	}
 	logger.Info("[client] connecting", "remote", remote.String(), "sni", sni)
 	conn, err := transport.Dial(ctx, remote, tlsConf, quicClientConfig())

@@ -52,6 +52,15 @@ default = "127.0.0.1:22"
 
 ドットを含む SNI のキーは引用符で囲んでください。`--log` と `--log-level` はサブコマンドの前後どちらでも指定できます。`quicssh-go --help` で CLI の全体を確認できます。bash / zsh / fish / PowerShell 向けの `completion` も利用できます。
 
+`client` と `server` の `--tls-kex` で、QUIC の TLS 鍵交換方式を指定できます。
+
+- `auto`（既定）は Go の既定設定に従い、ハイブリッド方式と従来方式の両方を許可します。
+- `ecdhe` は従来の楕円曲線鍵交換だけを許可します。
+- `mlkem` はハイブリッド方式の `X25519MLKEM768` を必須にします。相手が非対応ならハンドシェイクに失敗します。
+
+両側でハイブリッド鍵交換を必須にするには、サーバを `quicssh-go server --tls-kex=mlkem` で起動し、SSH の `ProxyCommand` に `quicssh-go client --tls-kex=mlkem quic://%h` を指定します。
+このオプションは QUIC トンネルに適用されます。SSH の鍵交換は SSH クライアントとサーバが交渉します。
+
 ## 常時起動
 
 サーバを常時起動する場合は、同梱の systemd ユニットを使えます。

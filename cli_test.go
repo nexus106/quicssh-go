@@ -101,52 +101,52 @@ func TestClientFlagCompatibility(t *testing.T) {
 		{
 			name: "positional URL",
 			args: []string{"client", "quic://example.com"},
-			want: clientOptions{url: "quic://example.com"},
+			want: clientOptions{url: "quic://example.com", kex: tlsKEXAuto},
 		},
 		{
 			name: "bind long",
 			args: []string{"client", "--bind", "127.0.0.1:0", "quic://example.com"},
-			want: clientOptions{url: "quic://example.com", bind: "127.0.0.1:0"},
+			want: clientOptions{url: "quic://example.com", bind: "127.0.0.1:0", kex: tlsKEXAuto},
 		},
 		{
 			name: "bind long with equals",
 			args: []string{"client", "--bind=127.0.0.1:0", "quic://example.com"},
-			want: clientOptions{url: "quic://example.com", bind: "127.0.0.1:0"},
+			want: clientOptions{url: "quic://example.com", bind: "127.0.0.1:0", kex: tlsKEXAuto},
 		},
 		{
 			name: "bind shorthand",
 			args: []string{"client", "-b", "127.0.0.1:0", "quic://example.com"},
-			want: clientOptions{url: "quic://example.com", bind: "127.0.0.1:0"},
+			want: clientOptions{url: "quic://example.com", bind: "127.0.0.1:0", kex: tlsKEXAuto},
 		},
 		{
 			name: "bind shorthand with equals",
 			args: []string{"client", "-b=127.0.0.1:0", "quic://example.com"},
-			want: clientOptions{url: "quic://example.com", bind: "127.0.0.1:0"},
+			want: clientOptions{url: "quic://example.com", bind: "127.0.0.1:0", kex: tlsKEXAuto},
 		},
 		{
 			name: "bind shorthand with attached value",
 			args: []string{"client", "-b127.0.0.1:0", "quic://example.com"},
-			want: clientOptions{url: "quic://example.com", bind: "127.0.0.1:0"},
+			want: clientOptions{url: "quic://example.com", bind: "127.0.0.1:0", kex: tlsKEXAuto},
 		},
 		{
 			name: "flags after positional argument",
 			args: []string{"client", "quic://example.com", "--bind", "127.0.0.1:0"},
-			want: clientOptions{url: "quic://example.com", bind: "127.0.0.1:0"},
+			want: clientOptions{url: "quic://example.com", bind: "127.0.0.1:0", kex: tlsKEXAuto},
 		},
 		{
 			name: "global flags before subcommand",
 			args: []string{"--log-level", "info", "client", "quic://example.com"},
-			want: clientOptions{url: "quic://example.com"},
+			want: clientOptions{url: "quic://example.com", kex: tlsKEXAuto},
 		},
 		{
 			name: "global flags after subcommand",
 			args: []string{"client", "quic://example.com", "--log-level", "info"},
-			want: clientOptions{url: "quic://example.com"},
+			want: clientOptions{url: "quic://example.com", kex: tlsKEXAuto},
 		},
 		{
 			name: "double dash terminates flag parsing",
 			args: []string{"client", "--", "quic://example.com"},
-			want: clientOptions{url: "quic://example.com"},
+			want: clientOptions{url: "quic://example.com", kex: tlsKEXAuto},
 		},
 	}
 
@@ -191,32 +191,32 @@ func TestServerFlagCompatibility(t *testing.T) {
 		{
 			name: "defaults",
 			args: []string{"server"},
-			want: serverOptions{listen: "0.0.0.0:4433"},
+			want: serverOptions{listen: "0.0.0.0:4433", kex: tlsKEXAuto},
 		},
 		{
 			name: "long flags",
 			args: []string{"server", "--listen", "127.0.0.1:4444", "--proxy-to", "127.0.0.1:2222", "--conf", "/tmp/q.toml"},
-			want: serverOptions{listen: "127.0.0.1:4444", proxyTo: "127.0.0.1:2222", conf: "/tmp/q.toml"},
+			want: serverOptions{listen: "127.0.0.1:4444", proxyTo: "127.0.0.1:2222", conf: "/tmp/q.toml", kex: tlsKEXAuto},
 		},
 		{
 			name: "short flags",
 			args: []string{"server", "-l", "127.0.0.1:4444", "-p", "127.0.0.1:2222", "-F", "/tmp/q.toml"},
-			want: serverOptions{listen: "127.0.0.1:4444", proxyTo: "127.0.0.1:2222", conf: "/tmp/q.toml"},
+			want: serverOptions{listen: "127.0.0.1:4444", proxyTo: "127.0.0.1:2222", conf: "/tmp/q.toml", kex: tlsKEXAuto},
 		},
 		{
 			name: "short flags with equals",
 			args: []string{"server", "-l=127.0.0.1:4444", "-p=127.0.0.1:2222", "-F=/tmp/q.toml"},
-			want: serverOptions{listen: "127.0.0.1:4444", proxyTo: "127.0.0.1:2222", conf: "/tmp/q.toml"},
+			want: serverOptions{listen: "127.0.0.1:4444", proxyTo: "127.0.0.1:2222", conf: "/tmp/q.toml", kex: tlsKEXAuto},
 		},
 		{
 			name: "short flags with attached values",
 			args: []string{"server", "-l127.0.0.1:4444", "-p127.0.0.1:2222", "-F/tmp/q.toml"},
-			want: serverOptions{listen: "127.0.0.1:4444", proxyTo: "127.0.0.1:2222", conf: "/tmp/q.toml"},
+			want: serverOptions{listen: "127.0.0.1:4444", proxyTo: "127.0.0.1:2222", conf: "/tmp/q.toml", kex: tlsKEXAuto},
 		},
 		{
 			name: "global flags between subcommand and flags",
 			args: []string{"server", "--log", "/tmp/log", "-l", "127.0.0.1:4444"},
-			want: serverOptions{listen: "127.0.0.1:4444"},
+			want: serverOptions{listen: "127.0.0.1:4444", kex: tlsKEXAuto},
 		},
 	}
 
@@ -582,5 +582,47 @@ func TestFlagValueMatchingSubcommandIsNotParsedAsCommand(t *testing.T) {
 	}
 	if !strings.Contains(string(data), "logged") {
 		t.Fatalf("log file does not contain the diagnostic: %q", data)
+	}
+}
+
+func TestTLSKEXFlag(t *testing.T) {
+	for _, command := range []string{"client", "server"} {
+		t.Run(command, func(t *testing.T) {
+			args := []string{command}
+			if command == "client" {
+				args = append(args, "quic://example.com")
+			}
+			for _, tc := range []struct {
+				value string
+				want  tlsKEX
+			}{
+				{"auto", tlsKEXAuto},
+				{"ecdhe", tlsKEXECDHE},
+				{"mlkem", tlsKEXMLKEM},
+			} {
+				var got tlsKEX
+				deps := commandDeps{
+					client: func(_ context.Context, opts clientOptions, _ io.Reader, _ io.Writer, _ *slog.Logger) error {
+						got = opts.kex
+						return nil
+					},
+					server: func(_ context.Context, opts serverOptions, _ *slog.Logger) error {
+						got = opts.kex
+						return nil
+					},
+				}
+				if result := executeCLI(t, append(args, "--tls-kex="+tc.value), deps, nil); result.err != nil {
+					t.Errorf("%s: %v", tc.value, result.err)
+				} else if got != tc.want {
+					t.Errorf("%s: got mode %v, want %v", tc.value, got, tc.want)
+				}
+			}
+			for _, mode := range []string{"ecdsa", ""} {
+				result := executeCLI(t, append(args, "--tls-kex="+mode), unusedDeps(t), nil)
+				if result.err == nil || !strings.Contains(result.err.Error(), "expected auto, ecdhe, or mlkem") {
+					t.Errorf("invalid mode %q: got %v", mode, result.err)
+				}
+			}
+		})
 	}
 }
