@@ -52,6 +52,15 @@ default = "127.0.0.1:22"
 
 Quote SNI keys that contain dots. The global flags `--log` and `--log-level` work before or after the subcommand. Run `quicssh-go --help` for the full CLI, including `completion` for bash, zsh, fish, and PowerShell.
 
+Both `client` and `server` accept `--tls-kex` to select the QUIC TLS key exchange:
+
+- `auto` (default) uses Go's defaults, which allow both hybrid and classical key exchanges.
+- `ecdhe` allows only classical elliptic-curve key exchanges.
+- `mlkem` requires the hybrid `X25519MLKEM768` group and fails the handshake if the peer does not support it.
+
+To require hybrid key exchange on both ends, run the server with `quicssh-go server --tls-kex=mlkem` and use `quicssh-go client --tls-kex=mlkem quic://%h` in the SSH `ProxyCommand`.
+The flag applies to the QUIC tunnel. The SSH client and server negotiate their own key exchange.
+
 ## Run as a service
 
 For an always-on server, install the bundled systemd unit:

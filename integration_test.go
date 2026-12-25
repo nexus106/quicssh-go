@@ -3,10 +3,13 @@ package main
 import (
 	"bufio"
 	"context"
+	"crypto/tls"
+	"errors"
 	"fmt"
 	"io"
 	"net"
 	"runtime"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -50,7 +53,7 @@ func memDialer(t *testing.T, sshdAddr string) sessionDialer {
 	t.Helper()
 	network := newMemNetwork()
 	serverTransport := &quic.Transport{Conn: network.conn("server:4433")}
-	listener, err := listenTransport(serverTransport)
+	listener, err := listenTransport(serverTransport, tlsKEXAuto)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -62,7 +65,7 @@ func memDialer(t *testing.T, sshdAddr string) sessionDialer {
 	return func(ctx context.Context) (*quic.Conn, *quic.Stream, error) {
 		n++
 		clientTransport := &quic.Transport{Conn: network.conn(fmt.Sprintf("client:%d", n))}
-		conn, stream, err := dialWithTransport(ctx, discardLogger(), clientTransport, memAddr("server:4433"), "127.0.0.1")
+		conn, stream, err := dialWithTransport(ctx, discardLogger(), clientTransport, memAddr("server:4433"), "127.0.0.1", tlsKEXAuto)
 		if err != nil {
 			_ = clientTransport.Close()
 			return nil, nil, err
@@ -95,7 +98,7 @@ func udpDialer(t *testing.T, sshdAddr string) sessionDialer {
 	port := c.LocalAddr().(*net.UDPAddr).Port
 	c.Close()
 	listenAddr := fmt.Sprintf("127.0.0.1:%d", port)
-	listener, err := listenServer(listenAddr)
+	listener, err := listenServer(listenAddr, tlsKEXAuto)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -103,7 +106,7 @@ func udpDialer(t *testing.T, sshdAddr string) sessionDialer {
 	t.Cleanup(cancel)
 	go func() { _ = serveListener(ctx, discardLogger(), listener, sshdAddr, nil) }()
 	return func(ctx context.Context) (*quic.Conn, *quic.Stream, error) {
-		return dialQUIC(ctx, discardLogger(), "quic://"+listenAddr, "")
+		return dialQUIC(ctx, discardLogger(), "quic://"+listenAddr, "", tlsKEXAuto)
 	}
 }
 
@@ -209,5 +212,53 @@ func settleGoroutines() {
 	for i := 0; i < 20; i++ {
 		runtime.GC()
 		time.Sleep(100 * time.Millisecond)
+	}
+}
+
+func TestQUICKeyExchange(t *testing.T) {
+	for _, tc := range []struct {
+		name           string
+		client, server tlsKEX
+		allowed        []tls.CurveID
+	}{
+		{"auto", tlsKEXAuto, tlsKEXAuto, []tls.CurveID{tls.X25519MLKEM768, tls.SecP256r1MLKEM768, tls.SecP384r1MLKEM1024}},
+		{"mlkem", tlsKEXMLKEM, tlsKEXMLKEM, []tls.CurveID{tls.X25519MLKEM768}},
+		{"ecdhe", tlsKEXECDHE, tlsKEXECDHE, []tls.CurveID{tls.X25519, tls.CurveP256, tls.CurveP384, tls.CurveP521}},
+		{"auto-to-ecdhe", tlsKEXAuto, tlsKEXECDHE, []tls.CurveID{tls.X25519, tls.CurveP256, tls.CurveP384, tls.CurveP521}},
+		{"mlkem-to-ecdhe", tlsKEXMLKEM, tlsKEXECDHE, nil},
+		{"ecdhe-to-mlkem", tlsKEXECDHE, tlsKEXMLKEM, nil},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			network := newMemNetwork()
+			serverPacket := network.conn("server:4433")
+			clientPacket := network.conn("client:4433")
+			t.Cleanup(func() { serverPacket.Close(); clientPacket.Close() })
+			serverTransport := &quic.Transport{Conn: serverPacket}
+			clientTransport := &quic.Transport{Conn: clientPacket}
+			t.Cleanup(func() { serverTransport.Close(); clientTransport.Close() })
+			listener, err := listenTransport(serverTransport, tc.server)
+			if err != nil {
+				t.Fatal(err)
+			}
+			t.Cleanup(func() { listener.Close() })
+			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			defer cancel()
+			conn, _, err := dialWithTransport(ctx, discardLogger(), clientTransport, listener.Addr(), "localhost", tc.client)
+			if tc.allowed == nil {
+				var transportErr *quic.TransportError
+				const handshakeFailure = 0x100 + 40 // QUIC CRYPTO_ERROR offset + TLS handshake_failure alert
+				if !errors.As(err, &transportErr) || transportErr.ErrorCode != handshakeFailure {
+					t.Fatalf("expected incompatible TLS groups, got %v", err)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer conn.CloseWithError(0, "")
+			if got := conn.ConnectionState().TLS.CurveID; !slices.Contains(tc.allowed, got) {
+				t.Fatalf("negotiated %v, want one of %v", got, tc.allowed)
+			}
+		})
 	}
 }

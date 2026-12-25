@@ -28,6 +28,7 @@ type commandDeps struct {
 type clientOptions struct {
 	url  string
 	bind string
+	kex  tlsKEX
 }
 
 // serverOptions is the typed configuration the CLI hands to the server
@@ -36,6 +37,7 @@ type serverOptions struct {
 	listen  string
 	proxyTo string
 	conf    string
+	kex     tlsKEX
 }
 
 type globalOptions struct {
@@ -71,12 +73,16 @@ without patching either ssh or sshd.`,
 	root.PersistentFlags().StringVar(&global.logFile, "log", "", "Log file (default: stderr)")
 	root.PersistentFlags().StringVar(&global.logLevel, "log-level", "error", "error|warn|info|debug")
 
-	var bind string
+	var bind, clientKEX string
 	clientCmd := &cobra.Command{
 		Use:   "client <URL>",
 		Short: "Run the stdin/stdout -> QUIC proxy client (for ssh ProxyCommand)",
 		Args:  cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) (err error) {
+			kex, err := parseTLSKEX(clientKEX)
+			if err != nil {
+				return err
+			}
 			logger, closeLog, err := newLogger(global.logFile, global.logLevel, cmd.ErrOrStderr())
 			if err != nil {
 				return err
@@ -86,18 +92,23 @@ without patching either ssh or sshd.`,
 					err = fmt.Errorf("close log file: %w", cerr)
 				}
 			}()
-			opts := clientOptions{url: args[0], bind: bind}
+			opts := clientOptions{url: args[0], bind: bind, kex: kex}
 			return deps.client(cmd.Context(), opts, cmd.InOrStdin(), cmd.OutOrStdout(), logger)
 		},
 	}
+	clientCmd.Flags().StringVar(&clientKEX, "tls-kex", "auto", tlsKEXHelp)
 	clientCmd.Flags().StringVarP(&bind, "bind", "b", "", "Client address to bind to")
 
-	var listen, proxyTo, conf string
+	var listen, proxyTo, conf, serverKEX string
 	serverCmd := &cobra.Command{
 		Use:   "server",
 		Short: "Run the QUIC -> sshd proxy server",
 		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) (err error) {
+			kex, err := parseTLSKEX(serverKEX)
+			if err != nil {
+				return err
+			}
 			logger, closeLog, err := newLogger(global.logFile, global.logLevel, cmd.ErrOrStderr())
 			if err != nil {
 				return err
@@ -107,10 +118,11 @@ without patching either ssh or sshd.`,
 					err = fmt.Errorf("close log file: %w", cerr)
 				}
 			}()
-			opts := serverOptions{listen: listen, proxyTo: proxyTo, conf: conf}
+			opts := serverOptions{listen: listen, proxyTo: proxyTo, conf: conf, kex: kex}
 			return deps.server(cmd.Context(), opts, logger)
 		},
 	}
+	serverCmd.Flags().StringVar(&serverKEX, "tls-kex", "auto", tlsKEXHelp)
 	serverCmd.Flags().StringVarP(&listen, "listen", "l", "0.0.0.0:4433", "Address to listen on")
 	serverCmd.Flags().StringVarP(&proxyTo, "proxy-to", "p", "", "Address of the ssh server [default: 127.0.0.1:22]")
 	serverCmd.Flags().StringVarP(&conf, "conf", "F", "", "Path to a TOML config file with a [proxy] table")
